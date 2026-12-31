@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lune Vanille — Pâtisserie &amp; Gâteaux</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #f7f2ea;
+      --surface: #fffdf9;
+      --ink: #2b1d16;
+      --muted: #6e584c;
+      --accent: #8c4a27;
+      --accent-soft: #e6d5c3;
+      --wa: #1f6f4a;
+      --line: rgba(43, 29, 22, 0.14);
+      --shadow: 0 18px 45px rgba(43, 29, 22, 0.08);
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --ar: "Amiri", Georgia, serif;
+      --sans: "Montserrat", system-ui, -apple-system, sans-serif;
+      --radius: 18px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[lang="ar"] body {
+      font-family: var(--ar), var(--sans);
+      font-size: 1.08rem;
+    }
+
+    img { display: block; max-width: 100%; height: auto; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; }
+
+    /* Language Gate */
+    .overlay {
+      position: fixed; inset: 0; z-index: 90;
+      display: grid; place-items: center; padding: 24px;
+      background: radial-gradient(circle at top, #3b261c, #1c120d);
+      color: #fffdf9;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .overlay.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .gate-card {
+      width: min(460px, 100%);
+      text-align: center;
+      padding: 40px 28px;
+      border: 1px solid rgba(255, 253, 249, 0.2);
+      border-radius: 24px;
+      background: rgba(255, 253, 249, 0.05);
+      backdrop-filter: blur(10px);
+    }
+    .gate-card h1 { margin: 0 0 8px; font-family: var(--serif); font-size: clamp(2.1rem, 5vw, 3rem); font-weight: 400; }
+    .gate-card p { margin: 0 0 24px; opacity: 0.85; }
+    .lang-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .lang-btn {
+      padding: 10px 18px; border-radius: 999px;
+      border: 1px solid rgba(255, 253, 249, 0.35);
+      transition: 0.25s ease;
+    }
+    .lang-btn:hover, .lang-btn[aria-pressed="true"] {
+      background: #fffdf9; color: #2b1d16; border-color: #fffdf9;
+    }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(247, 242, 234, 0.88);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-wrap {
+      max-width: 1180px; margin: 0 auto; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand {
+      font-family: var(--serif); font-size: 1.65rem; letter-spacing: 0.04em;
+      text-decoration: none; color: var(--ink); font-weight: 600;
+    }
+    nav { display: flex; gap: 22px; align-items: center; }
+    nav a {
+      text-decoration: none; color: var(--muted); font-size: 0.92rem;
+      position: relative; padding-block: 4px;
+    }
+    nav a:hover, nav a:focus-visible { color: var(--ink); }
+
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .chip-btn {
+      padding: 8px 14px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface);
+      font-size: 0.85rem; white-space: nowrap;
+    }
+    .chip-btn.primary { background: var(--accent); color: #fffdf9; border-color: var(--accent); }
+
+    #burger {
+      display: none; width: 42px; height: 42px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--surface);
+      align-items: center; justify-content: center; font-size: 1.2rem;
+      z-index: 60;
+    }
+
+    /* Sections */
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+    section { padding: clamp(56px, 8vw, 104px) 0; }
+
+    .hero {
+      padding-top: clamp(36px, 6vw, 72px);
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center;
+    }
+    .eyebrow { text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.78rem; color: var(--accent); font-weight: 600; }
+    .hero h1 {
+      margin: 10px 0 14px;
+      font-family: var(--serif); font-size: clamp(2.5rem, 6vw, 4.4rem);
+      line-height: 1.05; font-weight: 400;
+    }
+    .tagline {
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(1.15rem, 2.2vw, 1.5rem); color: var(--muted);
+      margin: 0 0 26px;
+    }
+    html[lang="ar"] .tagline { font-family: var(--ar); font-style: normal; }
+
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      padding: 13px 24px; border-radius: 999px; text-decoration: none;
+      font-size: 0.9rem; transition: transform 0.2s ease, background 0.2s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--ink); color: #fffdf9; }
+    .btn-wa { background: var(--wa); color: #fffdf9; }
+    .btn-ig { background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); color: #fffdf9; }
+    .btn-ghost { border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+
+    .frame {
+      position: relative; overflow: hidden;
+      border-radius: 999px 999px 24px 24px;
+      box-shadow: var(--shadow); background: var(--accent-soft);
+      aspect-ratio: 4 / 5;
+    }
+    .frame img { width: 100%; height: 100%; object-fit: cover; }
+
+    .section-head {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 20px; flex-wrap: wrap; margin-bottom: 32px;
+    }
+    .section-head h2 { margin: 0; font-family: var(--serif); font-size: clamp(2rem, 4vw, 3rem); font-weight: 400; }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 8px 16px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface); font-size: 0.86rem;
+    }
+    .filter-btn.is-active { background: var(--accent); color: #fffdf9; border-color: var(--accent); }
+
+    .mosaic {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); overflow: hidden;
+      box-shadow: var(--shadow); display: flex; flex-direction: column;
+    }
+    .card .thumb-btn { padding: 0; text-align: start; aspect-ratio: 4 / 3; overflow: hidden; }
+    .card .thumb-btn img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s ease; }
+    .card:hover .thumb-btn img { transform: scale(1.04); }
+
+    .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    .card h3 { margin: 0; font-family: var(--serif); font-size: 1.4rem; font-weight: 600; }
+    .price { font-weight: 600; color: var(--accent); font-size: 0.92rem; white-space: nowrap; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.9rem; flex: 1; }
+    .add-btn {
+      margin-top: 8px; width: 100%; padding: 10px 14px; border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--line); font-size: 0.88rem; font-weight: 500;
+    }
+    .add-btn:hover { background: var(--accent); color: #fffdf9; border-color: var(--accent); }
+
+    .order-box {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 24px; padding: clamp(24px, 4vw, 44px); box-shadow: var(--shadow);
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.86rem; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--bg);
+    }
+
+    dialog {
+      width: min(760px, calc(100% - 28px));
+      border: 1px solid var(--line); border-radius: 22px;
+      padding: 0; background: var(--surface); color: var(--ink);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.25);
+    }
+    dialog::backdrop { background: rgba(24, 15, 11, 0.65); backdrop-filter: blur(4px); }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+    .dialog-body { padding: 20px; }
+    .dialog-body img { width: 100%; max-height: 62vh; object-fit: cover; border-radius: 14px; }
+
+    .drawer {
+      position: fixed; top: 0; inset-inline-end: 0; z-index: 70;
+      width: min(390px, 100vw); height: 100dvh;
+      background: var(--surface); border-inline-start: 1px solid var(--line);
+      box-shadow: -20px 0 50px rgba(0, 0, 0, 0.14);
+      display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform 0.3s ease;
+    }
+    html[dir="rtl"] .drawer { transform: translateX(-100%); }
+    .drawer.is-open { transform: translateX(0); }
+    .drawer-head, .drawer-foot { padding: 18px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-foot { border-bottom: 0; border-top: 1px solid var(--line); flex-direction: column; gap: 12px; align-items: stretch; }
+    .drawer-items { flex: 1; overflow: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: var(--bg); }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-controls button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); }
+
+    .wa-float {
+      position: fixed; bottom: 20px; right: 20px; left: auto; z-index: 35;
+      padding: 12px 18px; border-radius: 999px;
+      background: var(--wa); color: #fffdf9; text-decoration: none;
+      box-shadow: 0 14px 30px rgba(31, 111, 74, 0.28);
+      font-size: 0.9rem; font-weight: 600;
+    }
+
+    .ig-corner {
+      position: fixed; bottom: 20px; left: 18px; right: auto; z-index: 45;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 12px; border-radius: 999px;
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 25px rgba(43, 29, 22, 0.12);
+      text-decoration: none; color: var(--ink);
+      font-size: 0.78rem; font-weight: 600;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ig-corner:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(43, 29, 22, 0.18); }
+    .ig-corner-badge {
+      width: 22px; height: 22px; border-radius: 7px;
+      background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+      color: #fffdf9; display: grid; place-items: center;
+      font-size: 0.72rem; font-weight: 700; line-height: 1;
+    }
+
+    footer { border-top: 1px solid var(--line); padding: 32px 0 84px; color: var(--muted); font-size: 0.9rem; }
+
+    @media (max-width: 860px) {
+      .ig-corner { bottom: 74px; left: 16px; }
+      .hero { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      #burger { display: inline-flex; }
+      nav {
+        position: fixed; inset: 0; z-index: 50;
+        background: var(--bg); flex-direction: column; justify-content: center; gap: 24px;
+        opacity: 0; visibility: hidden; pointer-events: none; transition: 0.25s ease;
+      }
+      nav.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+      nav a { font-size: 1.4rem; color: var(--ink); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Language Gate -->
+  <div id="gate" class="overlay" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <div class="eyebrow" style="color:#e6d5c3;">Maison de Pâtisserie</div>
+      <h1 id="gateTitle">Lune Vanille</h1>
+      <p>اختر لغتك للمتابعة — Choisissez votre langue — Choose your language</p>
+      <div class="lang-row">
+        <button class="lang-btn" data-set-lang="ar">العربية</button>
+        <button class="lang-btn" data-set-lang="fr">Français</button>
+        <button class="lang-btn" data-set-lang="en">English</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-wrap">
+      <a href="#top" class="brand">Lune Vanille</a>
+
+      <nav id="mainNav" aria-label="Primary">
+        <a href="#collection" data-i18n="navCollection">التشكيلة</a>
+        <a href="#custom" data-i18n="navCustom">طلب مخصّص</a>
+        <a href="#story" data-i18n="navStory">حكايتنا</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="cycleLang" class="chip-btn" type="button">AR / FR / EN</button>
+        <button id="openCart" class="chip-btn primary" type="button">
+          <span data-i18n="cart">السلة</span> (<span id="cartCount">0</span>)
+        </button>
+        <button id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">☰</button>
+      </div>
+    </div>
+  </header>
+
+    <!-- Mini Instagram Corner Widget -->
+  <a id="igCornerLink" href="#" target="_blank" rel="noopener noreferrer" class="ig-corner" aria-label="Instagram">
+    <span class="ig-corner-badge">IG</span>
+    <span id="igCornerText">@lunevanille</span>
+  </a>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="container hero">
+      <div>
+        <div class="eyebrow" data-i18n="eyebrow">فانيليا مدغشقر • زبدة طازجة</div>
+        <h1 data-i18n="heroTitle">كعك يُصنع بهدوء ليُذاق بعمق</h1>
+        <p class="tagline" data-i18n="tagline">حيث تلتقي نعومة الفانيليا بقوام المخبوزات الحرفية</p>
+        <div class="cta-row">
+          <a href="#collection" class="btn btn-primary" data-i18n="ctaExplore">اكتشف التشكيلة</a>
+          <a id="heroWaLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa" data-i18n="ctaWa">اطلب عبر واتساب</a>
+        </div>
+      </div>
+
+      <div class="frame">
+        <img
+          src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1000&q=80"
+          alt="Lune Vanille signature cake"
+        />
+      </div>
+    </section>
+
+    <!-- Collection -->
+    <section id="collection" class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow" data-i18n="menuEyebrow">إبداعات اليوم</div>
+          <h2 data-i18n="menuTitle">تشكيلة الحلويات</h2>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filters">
+          <button class="filter-btn is-active" data-filter="all" data-i18n="filterAll">الكل</button>
+          <button class="filter-btn" data-filter="cake" data-i18n="filterCake">كعك وتارت</button>
+          <button class="filter-btn" data-filter="pastry" data-i18n="filterPastry">إكلير وماكرون</button>
+          <button class="filter-btn" data-filter="custom" data-i18n="filterCustom">مناسبات</button>
+        </div>
+      </div>
+
+      <div id="mosaic" class="mosaic"></div>
+    </section>
+
+    <!-- Custom Order -->
+    <section id="custom" class="container">
+      <div class="order-box">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="customEyebrow">تصميم خاص</div>
+            <h2 data-i18n="customTitle">احجز كعكة مناسبتك عبر واتساب</h2>
+          </div>
+        </div>
+
+        <form id="customForm" class="form-grid">
+          <div class="field">
+            <label for="clientName" data-i18n="lblName">الاسم الكامل</label>
+            <input id="clientName" name="name" required />
+          </div>
+          <div class="field">
+            <label for="clientPhone" data-i18n="lblPhone">رقم هاتف الزبون</label>
+            <input id="clientPhone" name="contact" required />
+          </div>
+          <div class="field">
+            <label for="cakeSize" data-i18n="lblSize">الحجم التقريبي</label>
+            <select id="cakeSize" name="size">
+              <option value="6-8">6–8 أشخاص</option>
+              <option value="12-15">12–15 شخصاً</option>
+              <option value="25+">25+ شخصاً (حفلات)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="eventDate" data-i18n="lblDate">تاريخ الاستلام</label>
+            <input id="eventDate" name="date" type="date" required />
+          </div>
+          <div class="field full">
+            <label for="notes" data-i18n="lblNotes">النكهات أو ملاحظات الحساسية</label>
+            <textarea id="notes" name="notes" rows="3"></textarea>
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn btn-wa" data-i18n="btnSendWa">إرسال الطلب مباشرة إلى واتساب</button>
+          </div>
+        </form>
+        <p id="formStatus" role="status" style="margin-top:14px; color:var(--wa); font-weight:600;"></p>
+      </div>
+    </section>
+
+    <!-- Story -->
+    <section id="story" class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow" data-i18n="storyEyebrow">فلسفتنا</div>
+          <h2 data-i18n="storyTitle">مكونات صادقة بلا اختصارات</h2>
+        </div>
+      </div>
+      <p style="max-width:70ch; color:var(--muted); margin:0;" data-i18n="storyBody">
+        في Lune Vanille نُحضّر كل دفعة بكميات مدروسة باستخدام حبوب الفانيليا الطبيعية، والكاكاو الداكن، والفاكهة الموسمية، لنحافظ على توازن النكهة وخفّة القوام.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <span>© <span id="year"></span> Lune Vanille</span>
+      <span data-i18n="footerNote">تحضير يومي طازج • طلبات مسبقة متاحة</span>
+    </div>
+  </footer>
+
+  <a id="floatWaLink" href="#" target="_blank" rel="noopener noreferrer" class="wa-float">WhatsApp</a>
+
+  <!-- Image Preview Dialog -->
+  <dialog id="previewDialog">
+    <div class="dialog-head">
+      <strong id="dialogTitle"></strong>
+      <button id="closeDialog" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="dialog-body">
+      <img id="dialogImg" alt="" />
+      <p id="dialogDesc" style="margin:14px 0 0; color:var(--muted);"></p>
+    </div>
+  </dialog>
+
+  <!-- Cart Drawer -->
+  <aside id="cartDrawer" class="drawer" aria-label="Cart">
+    <div class="drawer-head">
+      <strong data-i18n="cart">السلة</strong>
+      <button id="closeCart" type="button" aria-label="Close">✕</button>
+    </div>
+    <div id="cartItems" class="drawer-items"></div>
+    <div class="drawer-foot">
+      <div style="display:flex; justify-content:space-between; font-weight:600;">
+        <span data-i18n="total">المجموع</span>
+        <span id="cartTotal">0 DZD</span>
+      </div>
+      <button id="checkoutWaBtn" class="btn btn-wa" style="justify-content:center;" data-i18n="checkoutWa">تأكيد الطلب عبر واتساب</button>
+      <p id="cartMsg" role="status" style="margin:0; font-size:0.88rem; color:var(--wa);"></p>
+    </div>
+  </aside>
+
+  <script>
+    // غيّر هذا الرقم إلى رقم واتساب المتجر بصيغة دولية بدون أصفار بادئة أو + (مثال: 213550000000)
+    const WHATSAPP_PHONE = "213674229551";
+    // غيّر هذا الاسم إلى اسم حساب الإنستغرام بدون @ (مثال: lunevanille)
+    const INSTAGRAM_HANDLE = "Lunevanille_";
+
+    const I18N = {
+      ar: {
+        dir: "rtl",
+        navCollection: "التشكيلة", navCustom: "طلب مخصّص", navStory: "حكايتنا",
+        cart: "السلة", eyebrow: "فانيليا مدغشقر • زبدة طازجة",
+        heroTitle: "كعك يُصنع بهدوء ليُذاق بعمق",
+        tagline: "حيث تلتقي نعومة الفانيليا بقوام المخبوزات الحرفية",
+        ctaExplore: "اكتشف التشكيلة", ctaWa: "اطلب عبر واتساب", ctaIg: "إنستغرام",
+        menuEyebrow: "إبداعات اليوم", menuTitle: "تشكيلة الحلويات",
+        filterAll: "الكل", filterCake: "كعك وتارت", filterPastry: "إكلير وماكرون", filterCustom: "مناسبات",
+        addToCart: "أضف إلى السلة",
+        customEyebrow: "تصميم خاص", customTitle: "احجز كعكة مناسبتك عبر واتساب",
+        lblName: "الاسم الكامل", lblPhone: "رقم هاتف الزبون", lblSize: "الحجم التقريبي",
+        lblDate: "تاريخ الاستلام", lblNotes: "النكهات أو ملاحظات الحساسية",
+        btnSendWa: "إرسال الطلب مباشرة إلى واتساب",
+        storyEyebrow: "فلسفتنا", storyTitle: "مكونات صادقة بلا اختصارات",
+        storyBody: "في Lune Vanille نُحضّر كل دفعة بكميات مدروسة باستخدام حبوب الفانيليا الطبيعية، والكاكاو الداكن، والفاكهة الموسمية، لنحافظ على توازن النكهة وخفّة القوام.",
+        footerNote: "تحضير يومي طازج • طلبات مسبقة متاحة",
+        total: "المجموع", checkoutWa: "تأكيد الطلب عبر واتساب",
+        emptyCart: "السلة فارغة حالياً.",
+        waGreeting: "مرحباً Lune Vanille، أود الاستفسار عن طلب كعكة.",
+        waOpeningCart: "تم فتح واتساب برسالة الطلب الجاهزة."
+      },
+      fr: {
+        dir: "ltr",
+        navCollection: "Carte", navCustom: "Sur mesure", navStory: "Maison",
+        cart: "Panier", eyebrow: "Vanille de Madagascar • Beurre fin",
+        heroTitle: "Des gâteaux pensés pour l’instant",
+        tagline: "Là où la douceur de la vanille rencontre la précision pâtissière",
+        ctaExplore: "Découvrir la carte", ctaWa: "Commander sur WhatsApp", ctaIg: "Instagram",
+        menuEyebrow: "Créations du jour", menuTitle: "La Collection",
+        filterAll: "Tout", filterCake: "Gâteaux & Tartes", filterPastry: "Éclairs & Macarons", filterCustom: "Événements",
+        addToCart: "Ajouter au panier",
+        customEyebrow: "Création sur mesure", customTitle: "Réserver sur WhatsApp",
+        lblName: "Nom complet", lblPhone: "Téléphone client", lblSize: "Format estimé",
+        lblDate: "Date de retrait", lblNotes: "Parfums ou allergies",
+        btnSendWa: "Envoyer sur WhatsApp",
+        storyEyebrow: "Philosophie", storyTitle: "Des ingrédients vrais, sans raccourcis",
+        storyBody: "Chez Lune Vanille, chaque fournée est préparée en petites séries avec de vraies gousses de vanille, du chocolat noir et des fruits de saison.",
+        footerNote: "Préparation fraîche • Précommandes disponibles",
+        total: "Total", checkoutWa: "Valider sur WhatsApp",
+        emptyCart: "Votre panier est vide.",
+        waGreeting: "Bonjour Lune Vanille, je souhaite commander un gâteau.",
+        waOpeningCart: "WhatsApp ouvert avec votre panier."
+      },
+      en: {
+        dir: "ltr",
+        navCollection: "Collection", navCustom: "Custom Cake", navStory: "Our Story",
+        cart: "Bag", eyebrow: "Madagascar Vanilla • Cultured Butter",
+        heroTitle: "Cakes crafted slowly to be savored deeply",
+        tagline: "Where quiet vanilla warmth meets patisserie craft",
+        ctaExplore: "Explore collection", ctaWa: "Order on WhatsApp", ctaIg: "Instagram",
+        menuEyebrow: "Daily Bake", menuTitle: "Signature Selection",
+        filterAll: "All", filterCake: "Cakes & Tarts", filterPastry: "Éclairs & Macarons", filterCustom: "Events",
+        addToCart: "Add to bag",
+        customEyebrow: "Bespoke", customTitle: "Reserve on WhatsApp",
+        lblName: "Full name", lblPhone: "Client phone", lblSize: "Estimated size",
+        lblDate: "Pickup date", lblNotes: "Flavors or allergy notes",
+        btnSendWa: "Send order to WhatsApp",
+        storyEyebrow: "Philosophy", storyTitle: "Honest ingredients, zero shortcuts",
+        storyBody: "At Lune Vanille, every batch is baked in small runs with real vanilla pods, dark couverture chocolate, and seasonal fruit for clean balance.",
+        footerNote: "Baked fresh daily • Pre-orders open",
+        total: "Total", checkoutWa: "Checkout on WhatsApp",
+        emptyCart: "Your bag is empty.",
+        waGreeting: "Hello Lune Vanille, I would like to place a cake order.",
+        waOpeningCart: "WhatsApp opened with your order summary."
+      }
+    };
+
+    const PRODUCTS = [
+      {
+        id: "vanille-entremets", cat: "cake", price: 3200,
+        title: { ar: "أنتريميه الفانيليا والبندق", fr: "Entremets Vanille Noisette", en: "Vanilla Hazelnut Entremets" },
+        desc: { ar: "موس فانيليا خفيف مع قلب برالين محمّص.", fr: "Mousse vanille légère, cœur praliné torréfié.", en: "Airy vanilla mousse with roasted praline core." },
+        img: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "tarte-citron", cat: "cake", price: 2400,
+        title: { ar: "تارت الليمون والميرانغ", fr: "Tarte Citron Meringuée", en: "Lemon Meringue Tart" },
+        desc: { ar: "عجينة صابلي مقرمشة مع كريمة ليمون مشرقة.", fr: "Pâte sablée croustillante et crémeux citron.", en: "Crisp sablé shell with bright lemon curd." },
+        img: "https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "eclair-cacao", cat: "pastry", price: 1600,
+        title: { ar: "إكلير الكاكاو الداكن", fr: "Éclair Chocolat Noir", en: "Dark Cocoa Éclair" },
+        desc: { ar: "علبة من 4 قطع بحشوة شوكولاتة 70%.", fr: "Coffret de 4 éclairs au chocolat 70%.", en: "Box of 4 éclairs with 70% couverture cream." },
+        img: "https://images.unsplash.com/photo-1603532648955-039310d9ed75?auto=format&fit=crop&w=900&q=80"
+      },
+      {
+        id: "wedding-tier", cat: "custom", price: 9500,
+        title: { ar: "كعكة مناسبات بطبقات", fr: "Pièce Montée Moderne", en: "Tiered Celebration Cake" },
+        desc: { ar: "تصميم أنيق حسب المناسبة مع اختيار الحشوات.", fr: "Architecture épurée, parfums au choix.", en: "Clean architectural finish with custom fillings." },
+        img: "https://images.unsplash.com/photo-1535254973040-607b474cb50d?auto=format&fit=crop&w=900&q=80"
+      }
+    ];
+
+    const state = {
+      lang: localStorage.getItem("lv_lang") || "ar",
+      filter: "all",
+      cart: JSON.parse(localStorage.getItem("lv_cart") || "[]")
+    };
+
+    const $ = (s) => document.querySelector(s);
+
+    function buildWaUrl(text) {
+      return `https://wa.me/${encodeURIComponent(WHATSAPP_PHONE)}?text=${encodeURIComponent(text)}`;
+    }
+
+    function syncWaLinks() {
+      const url = buildWaUrl(I18N[state.lang].waGreeting);
+      $("#heroWaLink").href = url;
+      $("#floatWaLink").href = url;
+      const cleanHandle = INSTAGRAM_HANDLE.replace(/^@/, "").trim();
+      const igUrl = `https://www.instagram.com/${encodeURIComponent(cleanHandle)}/`;
+      $("#igCornerLink").href = igUrl;
+      $("#igCornerText").textContent = `@${cleanHandle}`;
+    }
+
+    function applyLang(lang) {
+      state.lang = I18N[lang] ? lang : "ar";
+      localStorage.setItem("lv_lang", state.lang);
+      const pack = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = pack.dir;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        if (pack[key]) el.textContent = pack[key];
+      });
+      document.querySelectorAll("[data-set-lang]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.setLang === state.lang));
+      });
+      syncWaLinks();
+      renderMosaic();
+      renderCart();
+    }
+
+    function renderMosaic() {
+      const pack = I18N[state.lang];
+      const list = state.filter === "all" ? PRODUCTS : PRODUCTS.filter((p) => p.cat === state.filter);
+      $("#mosaic").innerHTML = list.map((p) => `
+        <article class="card">
+          <button class="thumb-btn" type="button" data-preview="${p.id}">
+            <img src="${p.img}" alt="${p.title[state.lang]}" loading="lazy" />
+          </button>
+          <div class="card-body">
+            <div class="card-top">
+              <h3>${p.title[state.lang]}</h3>
+              <span class="price">${p.price.toLocaleString()} DZD</span>
+            </div>
+            <p>${p.desc[state.lang]}</p>
+            <button class="add-btn" type="button" data-add="${p.id}">${pack.addToCart}</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function saveCart() {
+      localStorage.setItem("lv_cart", JSON.stringify(state.cart));
+    }
+
+    function addToCart(id) {
+      const found = state.cart.find((i) => i.id === id);
+      if (found) found.qty += 1;
+      else state.cart.push({ id, qty: 1 });
+      saveCart();
+      renderCart();
+    }
+
+    function changeQty(id, delta) {
+      const item = state.cart.find((i) => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) state.cart = state.cart.filter((i) => i.id !== id);
+      saveCart();
+      renderCart();
+    }
+
+    function renderCart() {
+      const pack = I18N[state.lang];
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      $("#cartCount").textContent = count;
+
+      if (!state.cart.length) {
+        $("#cartItems").innerHTML = `<p style="color:var(--muted);">${pack.emptyCart}</p>`;
+        $("#cartTotal").textContent = "0 DZD";
+        return;
+      }
+
+      let total = 0;
+      $("#cartItems").innerHTML = state.cart.map((item) => {
+        const p = PRODUCTS.find((x) => x.id === item.id);
+        if (!p) return "";
+        total += p.price * item.qty;
+        return `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight:600;">${p.title[state.lang]}</div>
+              <small style="color:var(--muted);">${(p.price * item.qty).toLocaleString()} DZD</small>
+            </div>
+            <div class="qty-controls">
+              <button type="button" data-qty="${item.id}" data-d="-1">−</button>
+              <span>${item.qty}</span>
+              <button type="button" data-qty="${item.id}" data-d="1">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      $("#cartTotal").textContent = `${total.toLocaleString()} DZD`;
+    }
+
+    document.querySelectorAll("[data-set-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyLang(btn.dataset.setLang);
+        $("#gate").classList.add("is-hidden");
+      });
+    });
+
+    $("#cycleLang").addEventListener("click", () => {
+      const order = ["ar", "fr", "en"];
+      applyLang(order[(order.indexOf(state.lang) + 1) % order.length]);
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        state.filter = btn.dataset.filter;
+        renderMosaic();
+      });
+    });
+
+    $("#mosaic").addEventListener("click", (e) => {
+      const addBtn = e.target.closest("[data-add]");
+      if (addBtn) {
+        addToCart(addBtn.dataset.add);
+        $("#cartDrawer").classList.add("is-open");
+        return;
+      }
+      const prevBtn = e.target.closest("[data-preview]");
+      if (prevBtn) {
+        const p = PRODUCTS.find((x) => x.id === prevBtn.dataset.preview);
+        if (!p) return;
+        $("#dialogTitle").textContent = p.title[state.lang];
+        $("#dialogImg").src = p.img;
+        $("#dialogImg").alt = p.title[state.lang];
+        $("#dialogDesc").textContent = p.desc[state.lang];
+        $("#previewDialog").showModal();
+      }
+    });
+
+    $("#closeDialog").addEventListener("click", () => $("#previewDialog").close());
+    $("#previewDialog").addEventListener("click", (e) => {
+      if (e.target === $("#previewDialog")) $("#previewDialog").close();
+    });
+
+    $("#openCart").addEventListener("click", () => $("#cartDrawer").classList.add("is-open"));
+    $("#closeCart").addEventListener("click", () => $("#cartDrawer").classList.remove("is-open"));
+
+    $("#cartItems").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-qty]");
+      if (btn) changeQty(btn.dataset.qty, Number(btn.dataset.d));
+    });
+
+    $("#checkoutWaBtn").addEventListener("click", () => {
+      if (!state.cart.length) return;
+      let total = 0;
+      const lines = state.cart.map((item) => {
+        const p = PRODUCTS.find((x) => x.id === item.id);
+        if (!p) return "";
+        const sub = p.price * item.qty;
+        total += sub;
+        return `• ${p.title[state.lang]} × ${item.qty} (${sub.toLocaleString()} DZD)`;
+      }).filter(Boolean);
+
+      const msg = [
+        "Lune Vanille — طلب جديد من السلة:",
+        ...lines,
+        `المجموع: ${total.toLocaleString()} DZD`
+      ].join("\n");
+
+      window.open(buildWaUrl(msg), "_blank", "noopener,noreferrer");
+      $("#cartMsg").textContent = I18N[state.lang].waOpeningCart;
+    });
+
+    $("#customForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("#clientName").value.trim();
+      const phone = $("#clientPhone").value.trim();
+      const size = $("#cakeSize").value;
+      const date = $("#eventDate").value;
+      const notes = $("#notes").value.trim() || "لا توجد ملاحظات";
+
+      const msg = [
+        "Lune Vanille — طلب كعكة مخصّصة:",
+        `الاسم: ${name}`,
+        `الهاتف: ${phone}`,
+        `الحجم: ${size}`,
+        `تاريخ الاستلام: ${date}`,
+        `الملاحظات: ${notes}`
+      ].join("\n");
+
+      window.open(buildWaUrl(msg), "_blank", "noopener,noreferrer");
+      $("#formStatus").textContent = I18N[state.lang].waOpeningCart;
+      e.target.reset();
+    });
+
+    $("#burger").addEventListener("click", () => {
+      const nav = $("#mainNav");
+      const open = nav.classList.toggle("is-open");
+      $("#burger").setAttribute("aria-expanded", String(open));
+    });
+    $("#mainNav").addEventListener("click", (e) => {
+      if (e.target.tagName === "A") {
+        $("#mainNav").classList.remove("is-open");
+        $("#burger").setAttribute("aria-expanded", "false");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        $("#cartDrawer").classList.remove("is-open");
+        $("#mainNav").classList.remove("is-open");
+      }
+    });
+
+    $("#year").textContent = new Date().getFullYear();
+    if (localStorage.getItem("lv_lang")) $("#gate").classList.add("is-hidden");
+    applyLang(state.lang);
+  </script>
+</body>
+</html>
